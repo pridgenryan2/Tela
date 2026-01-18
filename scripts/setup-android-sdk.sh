@@ -26,21 +26,31 @@ fi
 
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
 
+INSTALL_ANDROID_EMULATOR=${INSTALL_ANDROID_EMULATOR:-false}
+
 set +e
-yes | sdkmanager --licenses >/dev/null
+yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null
 license_status=$?
 set -e
 if [ $license_status -ne 0 ] && [ $license_status -ne 141 ]; then
   exit $license_status
 fi
 
-sdkmanager \
-  "platform-tools" \
-  "platforms;android-28" \
-  "platforms;android-36" \
-  "emulator" \
-  "system-images;android-28;google_apis;x86_64" \
-  "system-images;android-36;google_apis;x86_64" \
+sdk_packages=(
+  "platform-tools"
+  "platforms;android-28"
+  "platforms;android-36"
   "build-tools;36.0.0"
+)
+
+if [ "$INSTALL_ANDROID_EMULATOR" = "true" ]; then
+  sdk_packages+=(
+    "emulator"
+    "system-images;android-28;google_apis;x86_64"
+    "system-images;android-36;google_apis;x86_64"
+  )
+fi
+
+sdkmanager --sdk_root="$ANDROID_HOME" "${sdk_packages[@]}"
 
 echo "Android SDK installed at $ANDROID_HOME"
